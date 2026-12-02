@@ -17,3 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A real privacy provider replaces the null provider (version 2026100501): a data request exports
   the enrolment start date stored with the certificate issue, and a deletion request removes it
   from the issue's data, leaving the rest of the data in place.
+- Release zips and GitHub downloads now carry `lang/pt_br`, with every other language in the
+  repository: many sites install straight from GitHub. The package for the Moodle plugins
+  directory stays English-only and is built apart.
