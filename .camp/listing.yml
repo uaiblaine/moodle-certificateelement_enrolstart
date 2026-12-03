@@ -1,0 +1,47 @@
+# CAMP listing (camp-registry.org): the plugin's page on the registry.
+name: Enrolment start date certificate element
+summary: A tool_certificate element that prints the date the learner's enrolment in the course started, fixed when the certificate is issued.
+description: |
+  A certificate element for the Workplace certificate tool (`tool_certificate`) that prints the
+  date the learner's enrolment in the course started, so a course certificate can say "from
+  10 March 2026 to 20 May 2026". The certificate tool's own date element offers the date of issue
+  and the expiry date only.
+
+  It works with every enrolment method. The start date the method recorded is used when there is
+  one (self, manual, payment, approved applications); otherwise the date the enrolment was
+  created. The earliest date among the enrolments in force is printed, and it is fixed when the
+  certificate is issued: an enrolment edited, suspended or removed afterwards changes no
+  certificate. A certificate issued outside a course prints nothing.
+
+  **Requirements**
+
+  - Moodle 5.3 or later.
+  - `tool_certificate` 2026100601 or later. The course certificate activity
+    (`mod_coursecertificate`) issues certificates for a course; it needs no change.
+
+  **Usage**
+
+  Edit a template under Site administration > Certificates > Manage certificate templates, add
+  the "Enrolment start date" element and choose the date format. Font, colour, position and width
+  are the certificate tool's usual fields. It needs no configuration.
+
+  **Data stored**
+
+  The plugin has no table, no setting, no capability and no user preference. It adds one value to
+  a row the certificate tool owns: the key `certificateelement_enrolstart` in the JSON of
+  `tool_certificate_issues.data`, holding the enrolment start date as a Unix time. It is kept as
+  long as the certificate issue. The plugin's privacy provider exports it in a data request and
+  removes that key in a deletion request. No external service is used.
+labels:
+  - fully-free
+links:
+  docs: https://github.com/uaiblaine/moodle-certificateelement_enrolstart#readme
+  issues: https://github.com/uaiblaine/moodle-certificateelement_enrolstart/issues
+  changelog: https://github.com/uaiblaine/moodle-certificateelement_enrolstart/blob/main/CHANGELOG.md
+screenshots:
+  - path: docs/screenshots/camp/01-template-editor.png
+    caption: "The certificate template editor with the Enrolment start date element placed between the course name and the issue date"
+  - path: docs/screenshots/camp/02-element-form.png
+    caption: "The element's form: the date format to print, then the certificate tool's usual font, colour and position fields"
+  - path: docs/screenshots/camp/03-issued-certificates.png
+    caption: "Certificates issued from the template: each one keeps the start date of its own learner's enrolment"
