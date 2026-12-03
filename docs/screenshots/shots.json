@@ -1,0 +1,37 @@
+[
+  {
+    "name": "template-editor",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/admin/tool/certificate/template.php?id=8",
+    "caption": "The certificate template editor with the Enrolment start date element placed between the course name and the issue date",
+    "camp": true
+  },
+  {
+    "name": "element-form",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/admin/tool/certificate/template.php?id=8",
+    "caption": "The element's form: the date format to print, then the certificate tool's usual font, colour and position fields",
+    "camp": true,
+    "actions": [
+      {
+        "click": "a[data-action=\"editelement\"][data-id=\"68\"]"
+      },
+      {
+        "wait-for": ".modal.show form"
+      },
+      {
+        "wait": 1000
+      }
+    ]
+  },
+  {
+    "name": "issued-certificates",
+    "user": "admin",
+    "theme": "boost",
+    "url": "/admin/tool/certificate/certificates.php?templateid=8",
+    "caption": "Certificates issued from the template: each one keeps the start date of its own learner's enrolment",
+    "camp": true
+  }
+]
