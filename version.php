@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'certificateelement_enrolstart';
-$plugin->version = 2026100501;
+$plugin->version = 2026100502;
 $plugin->requires = 2026100500;
 $plugin->supported = [503, 503];
 $plugin->maturity = MATURITY_STABLE;
 $plugin->release = 'v5.3-r1';
 $plugin->dependencies = [
-    'tool_certificate' => 2026100601,
+    'tool_certificate' => 2026121400,
 ];

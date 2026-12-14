@@ -59,7 +59,9 @@ classes/element.php          the element: its one field (date format), the PDF a
 classes/local/enrolment.php  the rule: which date an enrolment started, and which enrolment answers
 classes/local/snapshot.php   the date frozen into an issue: capture(), read(), start_of()
 classes/observer.php         certificate_issued -> snapshot::capture()
+classes/hook_callbacks.php   the {{enrolment:startdate}} variable
 db/events.php                the one observer
+db/hooks.php                 the one hook callback
 ```
 
 ## Versions
@@ -103,6 +105,10 @@ plugin of the fleet does (`~/dev/CLAUDE.md`, "XMLDB, upgrades, privacy, versioni
 - **An observer that throws is swallowed by core's event manager** (a `debugging()` call), so a
   failure here never stops a certificate from being issued; it only leaves the issue without a key.
   Only an `\Exception`: an `\Error` is not caught and would stop the issue.
+
+- **The `{{enrolment:startdate}}` variable and the element share `element::get_start_time()`.**
+  Change the rule there, never in one of the two. The variable's formats are the element's
+  ({@see element::get_date_formats()}), a superset of the certificate tool's date formats.
 
 ## Testing notes
 
