@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The `{{enrolment:startdate}}` certificate variable, with the element's date formats, for the
+  paragraph element of `tool_certificate` 2026121400. It prints the date the element prints for the
+  same issue (version 2026100502).
 - The "Enrolment start date" certificate element: the earliest start among the learner's enrolments
   in the course, the date the enrolment was created standing in when the method records no start
   date. The date is stored with the certificate issue when it is created (version 2026100500).

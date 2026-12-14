@@ -151,6 +151,22 @@ final class element extends \tool_certificate\element {
     }
 
     /**
+     * The start time the element prints: the current time in a preview, the issue's date otherwise.
+     *
+     * The one place that decides it, for the element and for the `{{enrolment:startdate}}` variable.
+     *
+     * @param bool $preview Whether this is a preview.
+     * @param \stdClass|null $issue The issue being rendered, null on a preview.
+     * @return int Unix time, 0 when there is nothing to print.
+     */
+    public static function get_start_time(bool $preview, ?\stdClass $issue): int {
+        if ($preview) {
+            return \core\di::get(\core\clock::class)->time();
+        }
+        return snapshot::start_of($issue);
+    }
+
+    /**
      * Print the element on the PDF.
      *
      * Nothing is printed for an issue with no enrolment behind it: a certificate issued outside
@@ -163,11 +179,7 @@ final class element extends \tool_certificate\element {
      * @return void
      */
     public function render($pdf, $preview, $user, $issue) {
-        if ($preview) {
-            $time = \core\di::get(\core\clock::class)->time();
-        } else {
-            $time = snapshot::start_of($issue ?: null);
-        }
+        $time = self::get_start_time((bool) $preview, $issue ?: null);
         if ($time > 0) {
             element_helper::render_content($pdf, $this, self::format_date($time, $this->get_date_format()));
         }

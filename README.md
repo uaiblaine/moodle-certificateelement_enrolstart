@@ -42,8 +42,9 @@ Requirements
 ------------
 
 - Moodle 5.3 or later (tested up to Moodle 5.3)
-- `tool_certificate` 2026100601 or later. The course certificate activity (`mod_coursecertificate`)
-  is what issues certificates for a course; this plugin needs no change in it.
+- `tool_certificate` 2026121400 or later (the fork with certificate variables). The course
+  certificate activity (`mod_coursecertificate`) is what issues certificates for a course; this
+  plugin needs no change in it.
 
 
 Installation
@@ -72,6 +73,17 @@ regenerated.
 Certificates issued before the plugin was installed carry no stored date. For them the element
 reads the learner's enrolments as they stand when the PDF is generated; issue the certificate again
 to fix the date.
+
+
+Inside a paragraph
+------------------
+
+The certificate tool's paragraph element takes the date as a variable inside its text:
+`{{enrolment:startdate}}`, listed under "Enrolments" in the element's "Insert a variable" list.
+Add a format name to write it another way, such as `{{enrolment:startdate|strftimedatefullshort}}`;
+the format names are the ones the element offers. The variable prints what the element prints for
+the same certificate, including today's date in the template preview, and nothing when there is no
+date.
 
 
 Data stored
