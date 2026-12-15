@@ -69,15 +69,17 @@ final class element extends \tool_certificate\element {
     }
 
     /**
-     * A date written in one of the offered formats.
+     * A date written in one of the offered formats, in the site's time zone: a certificate reads the
+     * same whoever generates its file.
      *
      * @param int $time Unix time.
      * @param string $format A name from {@see self::get_date_formats()}; anything else reads as the default.
      * @return string
      */
     public static function format_date(int $time, string $format): string {
+        $timezone = \core_date::get_server_timezone();
         if ($format === self::LEADING_ZERO) {
-            return userdate($time, get_string('strftimedatefullshort', 'langconfig'), 99, false);
+            return userdate($time, get_string('strftimedatefullshort', 'langconfig'), $timezone, false);
         }
         $pattern = match ($format) {
             'strftimedatefullshort' => get_string('strftimedatefullshort', 'langconfig'),
@@ -89,7 +91,7 @@ final class element extends \tool_certificate\element {
             'strftimedatetimeshort' => get_string('strftimedatetimeshort', 'langconfig'),
             default => get_string('strftimedate', 'langconfig'),
         };
-        return userdate($time, $pattern);
+        return userdate($time, $pattern, $timezone);
     }
 
     /**
