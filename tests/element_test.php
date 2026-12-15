@@ -163,4 +163,20 @@ final class element_test extends \advanced_testcase {
         $this->assertStringStartsWith('0', $formats['strftimedatefullshortwleadingzero']);
         $this->assertStringStartsNotWith('0', $formats['strftimedatefullshort']);
     }
+
+    /**
+     * The start date is written in the site's time zone, whoever generates the PDF.
+     */
+    public function test_the_date_uses_the_site_time_zone(): void {
+        $this->resetAfterTest();
+        set_config('timezone', 'America/Sao_Paulo');
+        $this->setUser($this->getDataGenerator()->create_user(['timezone' => 'Asia/Tokyo']));
+        // Half an hour before midnight of 10 March in Sao Paulo, already 11 March for who generates.
+        $time = (new \DateTime('2026-03-10 23:30', new \DateTimeZone('America/Sao_Paulo')))->getTimestamp();
+        $this->assertStringContainsString('11', userdate($time, get_string('strftimedate', 'langconfig')));
+
+        foreach (['strftimedate', 'strftimedatefullshort', 'strftimedatefullshortwleadingzero', 'nosuchformat'] as $format) {
+            $this->assertStringStartsWith('10', element::format_date($time, $format), $format);
+        }
+    }
 }

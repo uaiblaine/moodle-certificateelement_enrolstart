@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Fixed
+
+- The start date is written in the site's time zone; it was in the time zone of whoever or whatever
+  generated the PDF, so the same certificate could show two different days.
+
 ### Added
 
 - The `{{enrolment:startdate}}` certificate variable, with the element's date formats, for the
