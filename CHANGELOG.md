@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Security
+
+- A deletion request leaves a marker in place of the frozen date, so the certificate prints none
+  instead of reading the enrolments again, and deletes the stored PDF that printed it. The PDF goes
+  first, and data that cannot be written back whole is still erased: a deletion never leaves the copy in place.
+- The date is escaped before it reaches the PDF's HTML: its words come from a language pack.
+- A disabled element type no longer freezes the date into new certificate issues.
+
 ### Fixed
 
 - The start date is written in the site's time zone; it was in the time zone of whoever or whatever

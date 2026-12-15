@@ -94,9 +94,12 @@ The plugin has no table, no setting, no capability and no user preference.
 It adds one value to a row the certificate tool owns: the key `certificateelement_enrolstart` in
 the JSON of `tool_certificate_issues.data`, holding the enrolment start date as a Unix time (0 when
 the learner had no active enrolment). It is kept as long as the certificate issue. The plugin's own
-privacy provider exports it in a data request, under the certificate's code, and removes the key,
-and nothing else of the issue's data, in a deletion request; the provider of `tool_certificate`
-deletes the issue itself, and so does revoking the certificate. A user account deletion leaves the certificate issue, and the date with
+privacy provider exports it in a data request, under the certificate's code. In a deletion request
+it replaces the key with `certificateelement_enrolstart_erased`, so the certificate prints no date
+from then on instead of reading the enrolments again, keeps everything else of the issue's data,
+and deletes the stored PDF, which the certificate tool builds again when it is next opened; the
+provider of `tool_certificate` deletes the issue itself, and so does revoking the certificate.
+While the element type is disabled, no date is frozen. A user account deletion leaves the certificate issue, and the date with
 it.
 
 

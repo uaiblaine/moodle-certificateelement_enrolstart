@@ -97,7 +97,8 @@ plugin of the fleet does (`~/dev/CLAUDE.md`, "XMLDB, upgrades, privacy, versioni
 - **The plugin's provider exports and removes the date** (README, "Data stored"):
   `tool_certificate`'s provider exports custom fields, never `issues.data`, so this plugin's
   provider reads the issues that carry the key (a LIKE filter, then a JSON decode) and exports or
-  strips only that key. A user account deletion leaves the issue with the date. The finder is the
+  replaces only that key, with `snapshot::ERASED_KEY` (read as "no date", never live again), and
+  deletes the stored PDF. A user account deletion leaves the issue with the date. The finder is the
   LIKE alone, so it can name a user whose data only holds the plugin's name as a value: nothing is
   exported or rewritten for them. The strip is a read-modify-write like the capture: a
   regeneration in flight can write the key back, which a deletion request survives because

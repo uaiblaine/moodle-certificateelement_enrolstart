@@ -183,7 +183,8 @@ final class element extends \tool_certificate\element {
     public function render($pdf, $preview, $user, $issue) {
         $time = self::get_start_time((bool) $preview, $issue ?: null);
         if ($time > 0) {
-            element_helper::render_content($pdf, $this, self::format_date($time, $this->get_date_format()));
+            // A language pack writes the date's words: plain text, escaped for the HTML render_content() writes.
+            element_helper::render_content($pdf, $this, s(self::format_date($time, $this->get_date_format())));
         }
     }
 
@@ -194,6 +195,6 @@ final class element extends \tool_certificate\element {
      */
     public function render_html() {
         $now = \core\di::get(\core\clock::class)->time();
-        return element_helper::render_html_content($this, self::format_date($now, $this->get_date_format()));
+        return element_helper::render_html_content($this, s(self::format_date($now, $this->get_date_format())));
     }
 }

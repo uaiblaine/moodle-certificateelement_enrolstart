@@ -202,7 +202,12 @@ final class provider implements
     }
 
     /**
-     * Remove the plugin's key from the data of the issues a condition selects, and nothing else.
+     * Remove the plugin's copy from the issues a condition selects, and the PDFs that print it.
+     *
+     * The key is replaced by {@see snapshot::ERASED_KEY}, so a later rendering prints no date instead of reading the
+     * enrolments again, and the stored PDF, which printed the date, is deleted: tool_certificate builds it again from
+     * the issue the next time it is opened ({@see \tool_certificate\template::get_issue_file()}). Every other
+     * issuer's key is kept.
      *
      * @param string $select The condition, from {@see self::carrying_select()}.
      * @param array $params Its parameters.
@@ -211,6 +216,8 @@ final class provider implements
     private static function strip_key(string $select, array $params): void {
         global $DB;
 
+        $fs = get_file_storage();
+        $systemid = (int) \context_system::instance()->id;
         $issues = $DB->get_recordset_select('tool_certificate_issues', $select, $params, '', 'id, data');
         foreach ($issues as $issue) {
             $data = self::decode_carrying($issue->data);
@@ -218,7 +225,15 @@ final class provider implements
                 continue;
             }
             unset($data[snapshot::KEY]);
-            $DB->set_field('tool_certificate_issues', 'data', $data ? json_encode($data) : '{}', ['id' => $issue->id]);
+            $data[snapshot::ERASED_KEY] = true;
+            // The file first: once the key is gone the finder never names this issue again, so nothing is retried.
+            $fs->delete_area_files($systemid, 'tool_certificate', 'issues', $issue->id);
+            // Data that cannot be written back whole (a number JSON has no spelling for) is written as far as it
+            // can be, and at worst as the marker alone: an erasure never leaves the copy in place.
+            $json = snapshot::encode($data)
+                ?? (json_encode($data, JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE) ?: null)
+                ?? json_encode([snapshot::ERASED_KEY => true]);
+            $DB->set_field('tool_certificate_issues', 'data', $json, ['id' => $issue->id]);
         }
         $issues->close();
     }

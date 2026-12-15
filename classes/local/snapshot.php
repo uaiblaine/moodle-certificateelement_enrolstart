@@ -36,6 +36,13 @@ final class snapshot {
     public const KEY = 'certificateelement_enrolstart';
 
     /**
+     * @var string Key that says the date was removed on a privacy request: the issue then prints no date, and never
+     *     reads the enrolments again ({@see self::read()}). It is not {@see self::KEY} followed by a quote, so the
+     *     provider's finder does not find it.
+     */
+    public const ERASED_KEY = self::KEY . '_erased';
+
+    /**
      * Freeze the enrolment start date into an issue.
      *
      * Every issue made for a course gets one, whether or not its template shows the date, so a
@@ -59,7 +66,24 @@ final class snapshot {
             $data = [];
         }
         $data[self::KEY] = enrolment::start((int) $issue->courseid, (int) $issue->userid, (int) $issue->timecreated);
-        $DB->set_field('tool_certificate_issues', 'data', json_encode($data), ['id' => $issue->id]);
+        $json = self::encode($data);
+        if ($json !== null) {
+            $DB->set_field('tool_certificate_issues', 'data', $json, ['id' => $issue->id]);
+        }
+    }
+
+    /**
+     * The data column of an issue as JSON, or null when it cannot be written.
+     *
+     * The column holds every issuer's keys, so a value json_encode() refuses must not turn the whole column into an
+     * empty string: a byte that is not UTF-8 is written as U+FFFD, and anything else unencodable leaves the row as it is.
+     *
+     * @param array $data The decoded data column.
+     * @return string|null
+     */
+    public static function encode(array $data): ?string {
+        $json = json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);
+        return $json === false ? null : $json;
     }
 
     /**
@@ -73,6 +97,10 @@ final class snapshot {
             return null;
         }
         $data = json_decode((string) $issue->data, true);
+        if (is_array($data) && !empty($data[self::ERASED_KEY])) {
+            // The date was removed on a privacy request: nothing is printed, nor read from the enrolments again.
+            return 0;
+        }
         if (!is_array($data) || !array_key_exists(self::KEY, $data)) {
             return null;
         }

@@ -37,6 +37,11 @@ final class observer {
      * @return void
      */
     public static function certificate_issued(\tool_certificate\event\certificate_issued $event): void {
+        // Core calls an observer whether or not the administrator disabled the element type: a disabled type freezes no
+        // date, and its certificates read the enrolments as any issue without a copy does.
+        if (!array_key_exists('enrolstart', \tool_certificate\element_helper::get_enabled_plugins())) {
+            return;
+        }
         snapshot::capture((int) $event->objectid);
     }
 }
