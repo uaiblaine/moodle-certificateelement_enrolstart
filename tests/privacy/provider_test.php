@@ -399,7 +399,49 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
 
         provider::delete_data_for_user($this->approved_for($userid));
 
-        $this->assertSame('{}', $this->raw_of($issueid));
+        $this->assertSame('{"' . snapshot::ERASED_KEY . '":true}', $this->raw_of($issueid));
+    }
+
+    /**
+     * A deleted date is not read again from the enrolments, and the stored PDF that printed it goes.
+     */
+    public function test_a_deleted_date_is_not_read_again_and_its_pdf_goes(): void {
+        global $DB;
+        $fs = get_file_storage();
+        $systemid = \context_system::instance()->id;
+        $issue = $DB->get_record('tool_certificate_issues', ['id' => $this->issueid]);
+        $this->assertSame(1700000000, snapshot::start_of($issue));
+        $this->assertFalse($fs->is_area_empty($systemid, 'tool_certificate', 'issues', $this->issueid));
+
+        provider::delete_data_for_user($this->approved_for($this->userid));
+
+        $issue = $DB->get_record('tool_certificate_issues', ['id' => $this->issueid]);
+        // The enrolment still starts in 2023: only the marker keeps the date off the certificate.
+        $this->assertSame(0, snapshot::start_of($issue));
+        $this->assertTrue($fs->is_area_empty($systemid, 'tool_certificate', 'issues', $this->issueid));
+        $this->assertEmpty(provider::get_contexts_for_userid($this->userid)->get_contextids());
+        // Control: the other user's issue, untouched.
+        $other = $DB->get_record('tool_certificate_issues', ['id' => $this->otherissueid]);
+        $this->assertSame(1710000000, snapshot::start_of($other));
+        $this->assertFalse($fs->is_area_empty($systemid, 'tool_certificate', 'issues', $this->otherissueid));
+    }
+
+    /**
+     * Data JSON cannot spell again (a number too large for it) is still erased: the copy never stays.
+     */
+    public function test_data_that_cannot_be_written_back_is_still_erased(): void {
+        global $DB;
+        [$userid, $issueid] = $this->issue_with_data([]);
+        $raw = '{"total":1e999,"' . snapshot::KEY . '":1700000000}';
+        $DB->set_field('tool_certificate_issues', 'data', $raw, ['id' => $issueid]);
+        // The premise: the decoded data has no JSON spelling.
+        $this->assertFalse(json_encode(json_decode($raw, true)));
+
+        provider::delete_data_for_user($this->approved_for($userid));
+
+        $data = json_decode($DB->get_field('tool_certificate_issues', 'data', ['id' => $issueid]), true);
+        $this->assertArrayNotHasKey(snapshot::KEY, $data);
+        $this->assertTrue($data[snapshot::ERASED_KEY]);
     }
 
     /**

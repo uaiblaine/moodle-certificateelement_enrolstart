@@ -94,6 +94,32 @@ final class element_test extends \advanced_testcase {
     }
 
     /**
+     * The date's words come from a language pack, so they reach the PDF's HTML escaped.
+     */
+    public function test_render_escapes_the_words_of_the_date(): void {
+        $this->resetAfterTest();
+        global $CFG;
+        // A local customisation of the language pack, as an administrator's would be.
+        make_writable_directory($CFG->langlocalroot . '/en_local');
+        file_put_contents(
+            $CFG->langlocalroot . '/en_local/langconfig.php',
+            '<?php $string[\'strftimedaydate\'] = \'%A & <b>%d</b>\';'
+        );
+        get_string_manager()->reset_caches();
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, 'student', 'manual', 1700000000);
+        [$template, $element] = $this->template_with_element(['name' => 'Start', 'dateformat' => 'strftimedaydate']);
+        $this->redirectMessages();
+        $issue = $this->generator()->issue($template, $user, null, [], 'mod_coursecertificate', (int) $course->id);
+
+        $raw = element::format_date(1700000000, 'strftimedaydate');
+        $this->assertStringContainsString('<b>', $raw);
+        $element->render($this->pdf_expecting(s($raw)), false, $user, $issue);
+        $this->assertStringNotContainsString('<b>', $element->render_html());
+    }
+
+    /**
      * An issue with no enrolment behind it prints nothing.
      */
     public function test_render_prints_nothing_without_an_enrolment(): void {

@@ -79,6 +79,35 @@ final class snapshot_test extends \advanced_testcase {
     }
 
     /**
+     * A disabled element type freezes no date, though core still calls its observer.
+     */
+    public function test_a_disabled_element_type_freezes_nothing(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, 'student', 'manual', 1700000000);
+        set_config('disabled', 1, 'certificateelement_enrolstart');
+        $this->assertArrayNotHasKey('enrolstart', \tool_certificate\element_helper::get_enabled_plugins());
+
+        $disabled = $this->issue((int) $user->id, (int) $course->id);
+        $this->assertArrayNotHasKey(snapshot::KEY, json_decode($disabled->data, true));
+
+        // Control: the same issue with the type enabled again.
+        set_config('disabled', 0, 'certificateelement_enrolstart');
+        $enabled = $this->issue((int) $user->id, (int) $course->id);
+        $this->assertSame(1700000000, json_decode($enabled->data, true)[snapshot::KEY]);
+    }
+
+    /**
+     * A value json_encode() refuses is written as U+FFFD instead of blanking every issuer's keys.
+     */
+    public function test_a_byte_that_is_not_utf8_does_not_blank_the_data(): void {
+        $this->assertFalse(json_encode(['k' => "a\xB1b"]));
+        $this->assertSame('{"k":"a\ufffdb","other":1}', snapshot::encode(['k' => "a\xB1b", 'other' => 1]));
+        $this->assertNull(snapshot::encode(['k' => NAN]));
+    }
+
+    /**
      * An issue made outside a course carries no date.
      */
     public function test_an_issue_outside_a_course_freezes_nothing(): void {
