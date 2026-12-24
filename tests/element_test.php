@@ -205,4 +205,16 @@ final class element_test extends \advanced_testcase {
             $this->assertStringStartsWith('10', element::format_date($time, $format), $format);
         }
     }
+
+    /**
+     * The help of the format field names the time zone the date is written in, in both languages.
+     */
+    public function test_the_help_names_the_site_time_zone(): void {
+        $phrases = ['en' => "the site's time zone", 'pt_br' => 'fuso horário do site'];
+        foreach ($phrases as $language => $phrase) {
+            $string = [];
+            include(__DIR__ . "/../lang/{$language}/certificateelement_enrolstart.php");
+            $this->assertStringContainsString($phrase, $string['dateformat_help'], $language);
+        }
+    }
 }
