@@ -26,7 +26,7 @@ $string['dateformat'] = 'Date format';
 $string['dateformat_help'] = 'How the enrolment start date is written on the certificate.
 
 * Each option shows the same sample date, 6 July 2018, written in that format.
-* The date follows the language and the time zone the certificate is generated in.
+* The date is written in the site\'s time zone, in the language the certificate is generated in.
 
 **Example**: "6 July 2018" prints the day, the month in full and the year.';
 $string['pluginname'] = 'Enrolment start date';

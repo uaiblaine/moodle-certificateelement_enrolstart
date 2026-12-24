@@ -26,7 +26,7 @@ $string['dateformat'] = 'Formato da data';
 $string['dateformat_help'] = 'Como a data de início da inscrição é escrita no certificado.
 
 * Cada opção mostra a mesma data de exemplo, 6 de julho de 2018, escrita naquele formato.
-* A data segue o idioma e o fuso horário em que o certificado é gerado.
+* A data é escrita no fuso horário do site, no idioma em que o certificado é gerado.
 
 **Exemplo**: "6 de julho de 2018" imprime o dia, o mês por extenso e o ano.';
 $string['pluginname'] = 'Data de início da inscrição';
