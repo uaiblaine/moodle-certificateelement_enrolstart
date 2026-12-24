@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The start date is written in the site's time zone; it was in the time zone of whoever or whatever
   generated the PDF, so the same certificate could show two different days.
+- The help of the date format says so too: it still named the time zone the certificate is generated in
+  (version 2026100503).
 
 ### Added
 
